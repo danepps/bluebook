@@ -2,7 +2,7 @@
 
 A [Bluebook](https://www.legalbluebook.com/) legal-citation style for [Zotero](https://www.zotero.org/), adapted by **Prof. Daniel Epps** (Washington University School of Law) from the community Bluebook CSL style. (The file is a standard CSL 1.0 style, so it also works in other CSL-compatible processors like Pandoc or Mendeley — but Zotero is the intended and primary target, and the rest of this guide assumes Zotero.)
 
-> **Style last updated: July 15, 2026.** If you installed this style previously, see [Updating](#updating) below to get the latest version.
+> **Style last updated: October 18, 2026.** If you installed this style previously, see [Updating](#updating) below to get the latest version.
 
 ---
 
@@ -342,12 +342,15 @@ For commission reports, GAO/CRS reports, agency reports, and other institutional
 | 🔴 | Title | `Annual Report` |
 | 🔴 | Date | `2024` |
 | ⚪ | Institution | optional second institutional name (see below) |
+| ⚪ | URL | the report's web address, if you want it cited (appended after the year parenthetical) |
 
 **Pure institutional report (no personal author):** put the institution in the Author field as a single-name author. Output: `U.S. DEP'T OF JUSTICE, ANNUAL REPORT 12 (2024).`
 
 **Report with both a personal author and an institutional sponsor:** put the personal author in **Author** and the institutional name in **Institution**. Both render small-caps before the title:
 
 `JOHN DOE, U.S. GEN. ACCT. OFF., REPORT TITLE 12 (1986).`
+
+**Report available online:** fill **URL** and the style appends it after the year parenthetical, with no "last visited" date: `U.S. DEP'T OF JUSTICE, ANNUAL REPORT 12 (2024), https://www.justice.gov/...`. Leave **URL** blank for a report you want cited in print form only.
 
 > **Don't use Report for working papers.** Despite both being "reports" in plain English, Bluebook 15.7 (book-style institutional reports) and Bluebook 17.4 (working papers) render very differently. Use Item Type **Preprint** for numbered working papers — see the *Working paper* section above.
 
@@ -403,6 +406,10 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 ---
 
 ## Changelog
+
+### October 2026 — report URLs
+
+- **Institutional reports (Item Type `Report`) now render their URL.** A filled **URL** field is appended after the year parenthetical (`U.S. DEP'T OF JUSTICE, ANNUAL REPORT 12 (2024), https://…`), as for the other online types; previously the field was silently dropped. Leave **URL** blank on items you want cited in print form only. See *Institutional report* above.
 
 ### September 12, 2026 — Separate first and subsequent author thresholds
 

@@ -138,6 +138,10 @@
           <else-if type="manuscript thesis document" match="any">
             <text macro="url-with-accessed"/>
           </else-if>
+          <else-if type="report">
+            <!-- Rules 15.9 / 18.2.1: append the URL of an institutional report when one is on file (no "last visited"). -->
+            <text macro="url-with-accessed"/>
+          </else-if>
           <else-if type="song broadcast" match="any">
             <text macro="url-with-accessed"/>
           </else-if>
