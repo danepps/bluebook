@@ -35,7 +35,7 @@ These have been debated and settled. Don't "fix" them without asking.
 
 - **`et-al-min="5"`** — the author prefers listing up to four names before abbreviating, even though Bluebook Rules 15.1/16.1 specify three.
 - **No trailing period** on output. Author-introduced change from the base Bluebook CSL: primarily to let users type explanatory parentheticals right after the citation without first having to delete an auto-inserted period; also keeps semicolon-chained footnote cites clean. Users add the period in context.
-- **URLs only render for internet-first item types**: `webpage`, `post-weblog`, `article`, `article-newspaper`, `article-magazine`, and `article-journal` *only when `status` is set* (forthcoming articles).
+- **URLs only render for internet-first item types**: `webpage`, `post-weblog`, `article`, `article-newspaper`, `article-magazine`, `article-journal` *only when `status` is set* (forthcoming articles), the unpublished types (`manuscript`/`thesis`/`document`), `broadcast` (podcasts), and — since October 2026 — `report` (Rules 15.9 / 18.2.1; bare URL, no "last visited").
 - **"Last visited" parenthetical is gated to `type="webpage"`** only. Blog posts, news, etc. have their own publication dates.
 - **Newspaper/magazine URL decision matrix** in `source` macro:
   - `page-first` set → print form (`Title, Paper, Date, at Page`; URL appended by `access` if also present)
