@@ -407,6 +407,17 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 
 ## Changelog
 
+### December 2026 — review fixes
+
+- **Month-only dates no longer get a stray comma.** A magazine or newspaper dated only to the month now renders `ATLANTIC, July 2020, at 40` and `ATLANTIC (Mar. 2020)`; previously `July, 2020` / `(Mar., 2020)`.
+- **"Last visited" keeps the period on abbreviated months:** `(last visited Sept. 12, 2026)`, previously `Sept 12`.
+- **Forthcoming preprints** (Item Type `Preprint` with `status: forthcoming`) now render the pincite as `(manuscript at N)` on the first cite — it was silently dropped — and on *supra* cites, matching forthcoming journal articles.
+- ***Id.* to a forthcoming article or preprint** now renders `Id. (manuscript at 9)` rather than `Id. at 9`, consistent with the full and *supra* forms.
+- **Chapters in multi-volume works** put the volume after *in* per Rule 15.5: `Title, in 2 BIG COLLECTION 100 (2010)`, previously `Title, 2 in BIG COLLECTION`.
+- **Forthcoming books and other non-journal items with a `status`** render the status as typed (`(forthcoming 2027)`, previously capitalized `Forthcoming`) and keep the edition and editor: `(2d ed. forthcoming 2027)`.
+- **Theses** (Item Type `Thesis`) render the **Type** field as typed instead of lowercasing it, and add the **University**: `(unpublished Ph.D. dissertation, Yale University)`, previously `(unpublished ph.d. dissertation)`. Manuscripts still lowercase their type.
+- The `June`, `July` and `Sept.` month abbreviations are now fixed in the style itself rather than inherited from Zotero's locale. No visible change on current Zotero versions.
+
 ### October 2026 — report URLs
 
 - **Institutional reports (Item Type `Report`) now render their URL.** A filled **URL** field is appended after the year parenthetical (`U.S. DEP'T OF JUSTICE, ANNUAL REPORT 12 (2024), https://…`), as for the other online types; previously the field was silently dropped. Leave **URL** blank on items you want cited in print form only. See *Institutional report* above.

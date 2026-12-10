@@ -28,16 +28,18 @@
   </info>
   <locale>
     <terms>
-      <term name="editor" form="verb-short">ed.</term>
       <term name="ibid">id.</term>
-      <term name="translator" form="verb-short">trans.</term>
+      <!-- Table 12 month abbreviations, pinned here so output does not depend
+           on the age of the en-US locale bundled with the processor. -->
+      <term name="month-06" form="short">June</term>
+      <term name="month-07" form="short">July</term>
+      <term name="month-09" form="short">Sept.</term>
       <term name="and" form="symbol">&amp;</term>
     </terms>
   </locale>
   <macro name="name-macro">
     <names variable="author">
       <name and="symbol" delimiter=", " delimiter-precedes-last="never"/>
-      <label form="short" prefix=" "/>
       <substitute>
         <text variable="title"/>
       </substitute>
@@ -62,7 +64,6 @@
   <macro name="name-short-macro">
     <names variable="author">
       <name form="short" and="symbol" delimiter=", " delimiter-precedes-last="never"/>
-      <label form="verb-short" prefix=", "/>
       <substitute>
         <text variable="title" form="short"/>
       </substitute>
@@ -110,7 +111,7 @@
               <group delimiter=" " prefix="(" suffix=")">
                 <text value="last visited"/>
                 <date variable="accessed">
-                  <date-part name="month" form="short" suffix=" " strip-periods="true"/>
+                  <date-part name="month" form="short" suffix=" "/>
                   <date-part name="day" suffix=", "/>
                   <date-part name="year"/>
                 </date>
@@ -125,31 +126,23 @@
     <choose>
       <if variable="URL">
         <choose>
-          <if type="webpage post-weblog article article-newspaper article-magazine" match="any">
+          <!-- Internet-first types. Reports: Rules 15.9 / 18.2.1 (bare URL). -->
+          <if type="webpage post-weblog article article-newspaper article-magazine manuscript thesis document report song broadcast" match="any">
             <text macro="url-with-accessed"/>
           </if>
-          <else-if type="article-journal" match="any">
+          <!-- Journal articles only when forthcoming (status set). -->
+          <else-if type="article-journal">
             <choose>
               <if variable="status">
                 <text macro="url-with-accessed"/>
               </if>
             </choose>
           </else-if>
-          <else-if type="manuscript thesis document" match="any">
-            <text macro="url-with-accessed"/>
-          </else-if>
-          <else-if type="report">
-            <!-- Rules 15.9 / 18.2.1: append the URL of an institutional report when one is on file (no "last visited"). -->
-            <text macro="url-with-accessed"/>
-          </else-if>
-          <else-if type="song broadcast" match="any">
-            <text macro="url-with-accessed"/>
-          </else-if>
         </choose>
       </if>
     </choose>
   </macro>
-<macro name="source">
+  <macro name="source">
     <choose>
       <if type="article-journal" match="any">
         <choose>
@@ -265,130 +258,83 @@
           </date>
         </group>
       </else-if>
-<else-if type="article">
-  <choose>
-    <if variable="status">
-      <group delimiter=" ">
-        <group delimiter=", ">
-          <text variable="title" font-style="italic"/>
-          <group delimiter=" ">
-            <text variable="volume"/>
-            <text variable="container-title" form="short" font-variant="small-caps"/>
-          </group>
-        </group>
-        <group prefix="(" suffix=")" delimiter=" ">
-          <text variable="status"/>
-          <date variable="issued">
-            <date-part name="year"/>
-          </date>
-        </group>
-      </group>
-    </if>
-    <else-if variable="collection-number number" match="any">
-      <group>
-        <text variable="title" font-style="italic"/>
-        <text macro="pincite" prefix=" "/>
-        <group prefix=" (" suffix=")">
-          <group delimiter=", ">
-            <choose>
-              <if variable="publisher">
-                <text variable="publisher"/>
-              </if>
-              <else-if variable="archive">
-                <text variable="archive"/>
-              </else-if>
-              <else-if variable="genre collection-title" match="all">
-                <text variable="collection-title"/>
-              </else-if>
-            </choose>
+      <else-if type="article">
+        <choose>
+          <if variable="status">
             <group delimiter=" ">
-              <choose>
-                <if variable="genre">
-                  <text variable="genre"/>
-                </if>
-                <else>
-                  <text variable="collection-title"/>
-                </else>
-              </choose>
-              <choose>
-                <if variable="number">
-                  <text variable="number" prefix="No. "/>
-                </if>
-                <else>
-                  <text variable="collection-number" prefix="No. "/>
-                </else>
-              </choose>
+              <group delimiter=", ">
+                <text variable="title" font-style="italic"/>
+                <group delimiter=" ">
+                  <text variable="volume"/>
+                  <text variable="container-title" form="short" font-variant="small-caps"/>
+                </group>
+              </group>
+              <group prefix="(" suffix=")" delimiter=" ">
+                <text variable="status"/>
+                <date variable="issued">
+                  <date-part name="year"/>
+                </date>
+              </group>
+              <text variable="locator" prefix="(manuscript at " suffix=")"/>
             </group>
-            <date variable="issued">
-              <date-part name="year"/>
-            </date>
-          </group>
+          </if>
+          <else-if variable="collection-number number" match="any">
+            <group>
+              <text variable="title" font-style="italic"/>
+              <text macro="pincite" prefix=" "/>
+              <group prefix=" (" suffix=")">
+                <group delimiter=", ">
+                  <choose>
+                    <if variable="publisher">
+                      <text variable="publisher"/>
+                    </if>
+                    <else-if variable="archive">
+                      <text variable="archive"/>
+                    </else-if>
+                    <else-if variable="genre collection-title" match="all">
+                      <text variable="collection-title"/>
+                    </else-if>
+                  </choose>
+                  <group delimiter=" ">
+                    <choose>
+                      <if variable="genre">
+                        <text variable="genre"/>
+                      </if>
+                      <else>
+                        <text variable="collection-title"/>
+                      </else>
+                    </choose>
+                    <choose>
+                      <if variable="number">
+                        <text variable="number" prefix="No. "/>
+                      </if>
+                      <else>
+                        <text variable="collection-number" prefix="No. "/>
+                      </else>
+                    </choose>
+                  </group>
+                  <date variable="issued">
+                    <date-part name="year"/>
+                  </date>
+                </group>
+              </group>
+            </group>
+          </else-if>
+          <else>
+            <text macro="unpublished"/>
+          </else>
+        </choose>
+      </else-if>
+      <else-if type="report">
+        <group>
+          <text variable="title" font-variant="small-caps"/>
+          <text macro="pincite" prefix=" "/>
+          <text macro="issuance" prefix=" (" suffix=")"/>
         </group>
-      </group>
-    </else-if>
-    <else>
-      <group>
-        <text variable="title"/>
-        <text macro="pincite" prefix=" "/>
-        <group prefix=" (" suffix=")">
-          <date variable="issued">
-            <date-part name="month" form="short" suffix=" "/>
-            <date-part name="day" suffix=", "/>
-            <date-part name="year"/>
-          </date>
-        </group>
-        <group prefix=" (" suffix=")">
-          <text value="unpublished "/>
-          <choose>
-            <if variable="genre">
-              <text variable="genre" text-case="lowercase"/>
-            </if>
-            <else>
-              <text value="manuscript"/>
-            </else>
-          </choose>
-        </group>
-        <group prefix=" (on file with " suffix=")">
-          <text variable="archive"/>
-        </group>
-      </group>
-    </else>
-  </choose>
-</else-if>
-<else-if type="report">
-  <group>
-    <text variable="title" font-variant="small-caps"/>
-    <text macro="pincite" prefix=" "/>
-    <text macro="issuance" prefix=" (" suffix=")"/>
-  </group>
-</else-if>
-<else-if type="thesis manuscript document" match="any">
-  <group>
-    <text variable="title"/>
-    <text macro="pincite" prefix=" "/>
-    <group prefix=" (" suffix=")">
-      <date variable="issued">
-        <date-part name="month" form="short" suffix=" "/>
-        <date-part name="day" suffix=", "/>
-        <date-part name="year"/>
-      </date>
-    </group>
-    <group prefix=" (" suffix=")">
-      <text value="unpublished "/>
-      <choose>
-        <if variable="genre">
-          <text variable="genre" text-case="lowercase"/>
-        </if>
-        <else>
-          <text value="manuscript"/>
-        </else>
-      </choose>
-    </group>
-    <group prefix=" (on file with " suffix=")">
-      <text variable="archive"/>
-    </group>
-  </group>
-</else-if>
+      </else-if>
+      <else-if type="thesis manuscript document" match="any">
+        <text macro="unpublished"/>
+      </else-if>
       <else-if type="article-newspaper article-magazine" match="any">
         <choose>
           <if variable="page-first">
@@ -428,14 +374,21 @@
         </choose>
       </else-if>
       <else-if type="chapter paper-conference" match="any">
-        <text variable="title" font-style="italic"/>
-        <group prefix=", " delimiter=" " suffix=" ">
-          <text variable="volume"/>
-          <text macro="container"/>
+        <!-- Rule 15.5: Title, in 2 CONTAINER 100, 105 (Ed. ed., Year) - the
+             volume follows "in". -->
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title" font-style="italic"/>
+            <group delimiter=" ">
+              <text term="in" font-style="italic"/>
+              <text variable="volume"/>
+              <text variable="container-title" font-variant="small-caps"/>
+              <text variable="page-first"/>
+            </group>
+            <text macro="pincite"/>
+          </group>
+          <text macro="issuance" prefix="(" suffix=")"/>
         </group>
-        <text variable="page-first"/>
-        <text macro="pincite" prefix=", "/>
-        <text macro="issuance" prefix=" (" suffix=")"/>
       </else-if>
       <else-if type="book">
         <text variable="title" font-variant="small-caps"/>
@@ -503,72 +456,167 @@
       </else>
     </choose>
   </macro>
+  <macro name="unpublished">
+    <!-- Rule 17.2: roman title, full date, "(unpublished <type>)", "(on file
+         with X)". A thesis keeps its type verbatim (Ph.D. dissertation) and
+         adds the institution; other types lowercase the descriptor. -->
+    <group>
+      <text variable="title"/>
+      <text macro="pincite" prefix=" "/>
+      <group prefix=" (" suffix=")">
+        <date variable="issued">
+          <date-part name="month" form="short" suffix=" "/>
+          <date-part name="day" suffix=", "/>
+          <date-part name="year"/>
+        </date>
+      </group>
+      <group prefix=" (" suffix=")" delimiter=", ">
+        <group delimiter=" ">
+          <text value="unpublished"/>
+          <choose>
+            <if variable="genre">
+              <choose>
+                <if type="thesis">
+                  <text variable="genre"/>
+                </if>
+                <else>
+                  <text variable="genre" text-case="lowercase"/>
+                </else>
+              </choose>
+            </if>
+            <else>
+              <text value="manuscript"/>
+            </else>
+          </choose>
+        </group>
+        <choose>
+          <if type="thesis" variable="publisher" match="all">
+            <text variable="publisher"/>
+          </if>
+        </choose>
+      </group>
+      <group prefix=" (on file with " suffix=")">
+        <text variable="archive"/>
+      </group>
+    </group>
+  </macro>
+  <macro name="edition">
+    <!-- Rule 15.4: append "ed." only when the Edition field is a bare
+         number/ordinal (3, 3d, 11th). Anything else (rev. ed., 2d rev. ed.)
+         is rendered verbatim - CSL cannot inspect content beyond the numeric
+         test, so non-numeric values must contain the complete Bluebook text. -->
+    <choose>
+      <if is-numeric="edition">
+        <group delimiter=" ">
+          <text variable="edition"/>
+          <label variable="edition" form="short"/>
+        </group>
+      </if>
+      <else>
+        <text variable="edition"/>
+      </else>
+    </choose>
+  </macro>
   <macro name="issuance">
     <choose>
-      <if match="any" variable="status">
+      <if variable="status">
+        <!-- Rule 17.3: (forthcoming 2027); the status is rendered verbatim.
+             Editors and edition are kept, e.g. (2d ed. forthcoming 2027). -->
+        <group delimiter=", ">
+          <text macro="editor-translator"/>
+          <group delimiter=" ">
+            <text macro="edition"/>
+            <text variable="status"/>
+            <date variable="issued">
+              <date-part name="year"/>
+            </date>
+          </group>
+        </group>
+      </if>
+      <else-if type="article-newspaper thesis post-weblog webpage article-magazine" match="any">
+        <!-- Full date; a month-only date renders "Mar. 2020" (no comma). -->
+        <date variable="issued">
+          <date-part name="month" form="short" suffix=" "/>
+          <date-part name="day" suffix=", "/>
+          <date-part name="year"/>
+        </date>
+      </else-if>
+      <else-if type="article-journal broadcast interview manuscript map patent personal_communication song speech" match="any">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+      </else-if>
+      <else-if type="legal_case">
         <group delimiter=" ">
-          <text variable="status" text-case="capitalize-first"/>
+          <text variable="authority"/>
           <date variable="issued">
             <date-part name="year"/>
           </date>
         </group>
-      </if>
+      </else-if>
       <else>
-        <choose>
-          <if type="article-journal article-magazine article-newspaper broadcast interview manuscript map patent personal_communication song speech thesis webpage post-weblog" match="any">
-            <group>
-              <choose>
-                <if type="article-newspaper thesis post-weblog webpage article-magazine" match="any">
-                  <group suffix=", ">
-                    <date variable="issued">
-                      <date-part name="month" form="short"/>
-                      <date-part name="day" prefix=" "/>
-                    </date>
-                  </group>
-                </if>
-              </choose>
-              <date variable="issued">
-                <date-part name="year"/>
-              </date>
-            </group>
-          </if>
-          <else-if type="legal_case">
-            <group delimiter=" ">
-              <text variable="authority"/>
-              <date variable="issued">
-                <date-part name="year"/>
-              </date>
-            </group>
-          </else-if>
-          <else>
-            <group delimiter=", ">
-              <text macro="editor-translator"/>
-              <group delimiter=" ">
-                <!-- Rule 15.4: append "ed." only when the Edition field is a
-                     bare number/ordinal (3, 3d, 11th). Anything else (rev. ed.,
-                     2d rev. ed.) is rendered verbatim - CSL cannot inspect
-                     content beyond the numeric test, so non-numeric values
-                     must contain the complete Bluebook text. -->
-                <choose>
-                  <if is-numeric="edition">
-                    <group delimiter=" ">
-                      <text variable="edition"/>
-                      <label variable="edition" form="short"/>
-                    </group>
-                  </if>
-                  <else>
-                    <text variable="edition"/>
-                  </else>
-                </choose>
-                <date variable="issued">
-                  <date-part name="year"/>
-                </date>
-              </group>
-            </group>
-          </else>
-        </choose>
+        <group delimiter=", ">
+          <text macro="editor-translator"/>
+          <group delimiter=" ">
+            <text macro="edition"/>
+            <date variable="issued">
+              <date-part name="year"/>
+            </date>
+          </group>
+        </group>
       </else>
     </choose>
+  </macro>
+  <macro name="short-pincite">
+    <!-- Pincite after "id.": a forthcoming article or preprint (status set)
+         takes "(manuscript at N)" like its full and supra forms; everything
+         else goes through at_page. -->
+    <choose>
+      <if type="article-journal article" match="any">
+        <choose>
+          <if variable="status">
+            <text variable="locator" prefix="(manuscript at " suffix=")"/>
+          </if>
+          <else>
+            <text macro="at_page"/>
+          </else>
+        </choose>
+      </if>
+      <else>
+        <text macro="at_page"/>
+      </else>
+    </choose>
+  </macro>
+  <macro name="supra">
+    <!-- Rule 4.2: "note N" is isolated behind a choose. When
+         first-reference-note-number is empty (the first reference is in
+         this same footnote) a bare "supra" survives on its own. Grouping
+         "note N" with the variable directly would suppress "supra" too,
+         because CSL suppresses a group whose only *rendered* variable is
+         empty. -->
+    <group delimiter=" ">
+      <text value="supra" font-style="italic"/>
+      <choose>
+        <if variable="first-reference-note-number">
+          <group delimiter=" ">
+            <text value="note"/>
+            <text variable="first-reference-note-number"/>
+          </group>
+        </if>
+      </choose>
+    </group>
+  </macro>
+  <macro name="supra-manuscript">
+    <group delimiter=" ">
+      <text macro="supra"/>
+      <text variable="locator" prefix="(manuscript at " suffix=")"/>
+    </group>
+  </macro>
+  <macro name="supra-at">
+    <group delimiter=", ">
+      <text macro="supra"/>
+      <text macro="at_page"/>
+    </group>
   </macro>
   <macro name="at_page">
     <!-- Rules 3.3-3.4: "at" only introduces page pincites. Section/paragraph
@@ -603,15 +651,9 @@
   </macro>
   <macro name="container">
     <choose>
-      <if type="chapter paper-conference" match="any">
-        <group>
-          <text term="in" font-style="italic" prefix=" "/>
-          <text variable="container-title" font-variant="small-caps" prefix=" "/>
-        </group>
-      </if>
-      <else-if type="legal_case">
+      <if type="legal_case">
         <text variable="container-title" form="short" prefix=" "/>
-      </else-if>
+      </if>
       <else-if type="legislation">
         <text variable="container-title"/>
       </else-if>
@@ -624,12 +666,12 @@
     </choose>
   </macro>
   <citation et-al-min="5" et-al-use-first="1" et-al-subsequent-min="4" et-al-subsequent-use-first="1" near-note-distance="5">
-    <layout suffix="" delimiter="; ">
+    <layout delimiter="; ">
       <choose>
         <if position="ibid-with-locator">
           <group delimiter=" ">
             <text term="ibid" font-style="italic"/>
-            <text macro="at_page"/>
+            <text macro="short-pincite"/>
           </group>
         </if>
         <else-if position="ibid">
@@ -716,73 +758,27 @@
                     </else>
                   </choose>
                 </group>
-                <!-- Rule 4.2: "note N" is isolated behind a choose. When
-                     first-reference-note-number is empty (the first reference is in
-                     this same footnote) nothing renders inside the supra group, so
-                     the descriptive "supra" survives on its own - a bare "supra"
-                     instead of the old stray "supra note". Grouping "note N" with
-                     the variable directly would suppress "supra" too, because CSL
-                     suppresses a group whose only *rendered* variable is empty. -->
+                <!-- A forthcoming article or preprint (status set) takes
+                     "supra note N (manuscript at X)"; everything else
+                     "supra note N, at X". -->
                 <choose>
-                  <if type="article-journal" variable="status" match="all">
-                    <group delimiter=" ">
-                      <group delimiter=" ">
-                        <text value="supra" font-style="italic"/>
-                        <choose>
-                          <if variable="first-reference-note-number">
-                            <group delimiter=" ">
-                              <text value="note"/>
-                              <text variable="first-reference-note-number"/>
-                            </group>
-                          </if>
-                        </choose>
-                      </group>
-                      <text variable="locator" prefix="(manuscript at " suffix=")"/>
-                    </group>
+                  <if type="article-journal article" match="any">
+                    <choose>
+                      <if variable="status">
+                        <text macro="supra-manuscript"/>
+                      </if>
+                      <else>
+                        <text macro="supra-at"/>
+                      </else>
+                    </choose>
                   </if>
                   <else>
-                    <group delimiter=", ">
-                      <group delimiter=" ">
-                        <text value="supra" font-style="italic"/>
-                        <choose>
-                          <if variable="first-reference-note-number">
-                            <group delimiter=" ">
-                              <text value="note"/>
-                              <text variable="first-reference-note-number"/>
-                            </group>
-                          </if>
-                        </choose>
-                      </group>
-                      <text macro="at_page"/>
-                    </group>
+                    <text macro="supra-at"/>
                   </else>
                 </choose>
               </group>
             </else>
           </choose>
-        </else-if>
-         <else-if variable="author">
-          <group delimiter=", ">
-            <group delimiter=" ">
-              <choose>
-                <if type="book" match="any">
-                  <text variable="volume"/>
-                </if>
-              </choose>
-              <choose>
-                <if type="song broadcast" match="none">
-                  <text macro="author"/>
-                </if>
-              </choose>
-            </group>
-            <choose>
-              <if type="article-journal" match="any">
-                <text variable="genre" text-case="title"/>
-              </if>
-            </choose>
-            <text macro="source"/>
-            <text macro="access"/>
-          </group>
         </else-if>
         <else>
           <group delimiter=", ">
@@ -790,6 +786,18 @@
               <choose>
                 <if type="book" match="any">
                   <text variable="volume"/>
+                </if>
+              </choose>
+              <!-- Authorless items skip the author macro (its title
+                   substitute would swallow the title); podcasts embed the
+                   show name inside source. -->
+              <choose>
+                <if variable="author">
+                  <choose>
+                    <if type="song broadcast" match="none">
+                      <text macro="author"/>
+                    </if>
+                  </choose>
                 </if>
               </choose>
             </group>
