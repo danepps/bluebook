@@ -2,7 +2,7 @@
 
 A [Bluebook](https://www.legalbluebook.com/) legal-citation style for [Zotero](https://www.zotero.org/), adapted by **Prof. Daniel Epps** (Washington University School of Law) from the community Bluebook CSL style. (The file is a standard CSL 1.0 style, so it also works in other CSL-compatible processors like Pandoc or Mendeley — but Zotero is the intended and primary target, and the rest of this guide assumes Zotero.)
 
-> **Style last updated: October 18, 2026.** If you installed this style previously, see [Updating](#updating) below to get the latest version.
+> **Style last updated: December 24, 2026.** If you installed this style previously, see [Updating](#updating) below to get the latest version.
 
 ---
 
@@ -255,9 +255,11 @@ Item Type `Web Page`.
 | 🔴 | Title | the specific page/post title (italic) |
 | 🔴 | URL | the page's address |
 | ⚪ | Date | publication date |
-| ⚪ | Accessed | fill this to add `(last visited Mon. D, YYYY)` — **only** Webpages get "last visited" |
+| ⚪ | Accessed | fill this to add `(last visited Mon. D, YYYY)` when **Date** is empty; ignored when the page has a date (Rule 18.2.2(c)). **Only** Webpages get "last visited" |
 
-**Output with Accessed:** `Author, *Page Title*, *Website Title* (Jan. 27, 2025), https://... (last visited Apr. 10, 2026).`
+**Output with Date:** `Author, *Page Title*, *Website Title* (Jan. 27, 2025), https://...`
+
+**Output with Accessed and no Date:** `Author, *Page Title*, *Website Title*, https://... (last visited Apr. 10, 2026)`
 
 ### Blog post
 
@@ -321,7 +323,7 @@ Item Type `Case`.
 
 **First citation:** `Brown v. Board of Education, 347 U.S. 483 (1954).`
 
-**Short-form citation** (Rule 10.9, used automatically on subsequent references): `*Brown*, 347 U.S. at 495.`
+**Short-form citation** (Rule 10.9, used automatically on subsequent references): `*Brown*, 347 U.S. at 495.` Without a pincite, it gives the first page: `*Brown*, 347 U.S. 483.`
 
 **Immediately-subsequent citation** renders as `*Id.* at 495.`
 
@@ -384,7 +386,7 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 | --------- | ------ |
 | Immediately after the same source | `*Id.*` (or `*Id.* at 495` with a pincite) |
 | Later reference to a non-case | `AUTHOR, supra note N, at X` |
-| Later reference to a case, within 5 footnotes (Rule 10.9) | `*Brown*, 347 U.S. at 495` |
+| Later reference to a case, within 5 footnotes (Rule 10.9) | `*Brown*, 347 U.S. at 495` (or `*Brown*, 347 U.S. 483` without a pincite) |
 | Later reference to a case, more than 5 footnotes back | full cite again — `Brown v. Board of Education, 347 U.S. 483 (1954)` |
 | 5 or more authors | `First Author et al.` |
 
@@ -406,6 +408,14 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 ---
 
 ## Changelog
+
+### December 2026 — second review batch
+
+- **"Last visited" now appears only on undated webpages (Rule 18.2.2(c)).** A webpage with both **Date** and **Accessed** filled renders just its date: `SITE NAME (June 5, 2025), https://…`, previously followed by `(last visited Jan. 2, 2026)`. Undated webpages keep it.
+- **Case short forms without a pincite** now give the first page — `*Roe*, 410 U.S. 113` — instead of a dangling `*Roe*, 410 U.S.` With a pincite they are unchanged (`*Roe*, 410 U.S. at 120`).
+- **Films, interviews, speeches, letters and other item types without a dedicated format** no longer get a stray comma before the year: `*A Film* (2000)`, previously `*A Film*, (2000)`. A pincite is now set off by a comma: `3 ENCYCLOPEDIA OF LAW 55, 60 (2000)`, previously `55 60`. The same comma now precedes pincites to webpages, blog posts, bills and regulations.
+- **Authorless working papers and forthcoming preprints** keep their title italic in *supra* cites, matching the full cite; it was roman.
+- **The style's automatic "last updated" timestamp works again.** It had been stuck at September 12, 2026, so Zotero's style update check could not see that the October and December versions were newer. If you installed the style before now, reinstall it to be sure you have those changes (see [Updating](#updating)).
 
 ### December 2026 — review fixes
 

@@ -106,16 +106,21 @@
       <text variable="URL"/>
       <choose>
         <if type="webpage">
+          <!-- Rule 18.2.2(c): "last visited" only when the page is undated. -->
           <choose>
-            <if variable="accessed">
-              <group delimiter=" " prefix="(" suffix=")">
-                <text value="last visited"/>
-                <date variable="accessed">
-                  <date-part name="month" form="short" suffix=" "/>
-                  <date-part name="day" suffix=", "/>
-                  <date-part name="year"/>
-                </date>
-              </group>
+            <if variable="issued" match="none">
+              <choose>
+                <if variable="accessed">
+                  <group delimiter=" " prefix="(" suffix=")">
+                    <text value="last visited"/>
+                    <date variable="accessed">
+                      <date-part name="month" form="short" suffix=" "/>
+                      <date-part name="day" suffix=", "/>
+                      <date-part name="year"/>
+                    </date>
+                  </group>
+                </if>
+              </choose>
             </if>
           </choose>
         </if>
@@ -443,15 +448,17 @@
         </group>
       </else-if>
       <else>
-        <group delimiter=", ">
-          <text variable="title" font-style="italic"/>
-          <group delimiter=" ">
-            <text variable="volume"/>
-            <text macro="container"/>
-            <text variable="page-first"/>
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title" font-style="italic"/>
+            <group delimiter=" ">
+              <text variable="volume"/>
+              <text macro="container"/>
+              <text variable="page-first"/>
+            </group>
             <text macro="pincite"/>
-            <text macro="issuance" prefix="(" suffix=")"/>
           </group>
+          <text macro="issuance" prefix="(" suffix=")"/>
         </group>
       </else>
     </choose>
@@ -687,7 +694,16 @@
                     <group delimiter=" ">
                       <text variable="volume"/>
                       <text variable="container-title" form="short"/>
-                      <text macro="at_page"/>
+                      <!-- No pincite: fall back to the first page (Roe, 410
+                           U.S. 113) rather than a dangling reporter. -->
+                      <choose>
+                        <if variable="locator">
+                          <text macro="at_page"/>
+                        </if>
+                        <else>
+                          <text variable="page-first"/>
+                        </else>
+                      </choose>
                     </group>
                   </group>
                 </if>
@@ -750,7 +766,19 @@
                     <else-if type="book graphic motion_picture report" match="any">
                       <text variable="title" form="short" font-variant="small-caps"/>
                     </else-if>
-                    <else-if type="article manuscript thesis document" match="any">
+                    <else-if type="article">
+                      <!-- Working papers and forthcoming preprints have italic
+                           titles in the full cite; bare preprints are roman. -->
+                      <choose>
+                        <if variable="status number collection-number" match="any">
+                          <text variable="title" form="short" font-style="italic"/>
+                        </if>
+                        <else>
+                          <text variable="title" form="short"/>
+                        </else>
+                      </choose>
+                    </else-if>
+                    <else-if type="manuscript thesis document" match="any">
                       <text variable="title" form="short"/>
                     </else-if>
                     <else>
