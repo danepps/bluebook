@@ -448,15 +448,28 @@
         </group>
       </else-if>
       <else>
+        <!-- A pincite takes a comma only after a first page (3 ENCYC. 55, 60);
+             with no first page it follows the container directly. -->
         <group delimiter=" ">
           <group delimiter=", ">
             <text variable="title" font-style="italic"/>
-            <group delimiter=" ">
-              <text variable="volume"/>
-              <text macro="container"/>
-              <text variable="page-first"/>
-            </group>
-            <text macro="pincite"/>
+            <choose>
+              <if variable="page-first">
+                <group delimiter=" ">
+                  <text variable="volume"/>
+                  <text macro="container"/>
+                  <text variable="page-first"/>
+                </group>
+                <text macro="pincite"/>
+              </if>
+              <else>
+                <group delimiter=" ">
+                  <text variable="volume"/>
+                  <text macro="container"/>
+                  <text macro="pincite"/>
+                </group>
+              </else>
+            </choose>
           </group>
           <text macro="issuance" prefix="(" suffix=")"/>
         </group>

@@ -413,9 +413,9 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 
 - **"Last visited" now appears only on undated webpages (Rule 18.2.2(c)).** A webpage with both **Date** and **Accessed** filled renders just its date: `SITE NAME (June 5, 2025), https://…`, previously followed by `(last visited Jan. 2, 2026)`. Undated webpages keep it.
 - **Case short forms without a pincite** now give the first page — `*Roe*, 410 U.S. 113` — instead of a dangling `*Roe*, 410 U.S.` With a pincite they are unchanged (`*Roe*, 410 U.S. at 120`).
-- **Films, interviews, speeches, letters and other item types without a dedicated format** no longer get a stray comma before the year: `*A Film* (2000)`, previously `*A Film*, (2000)`. A pincite is now set off by a comma: `3 ENCYCLOPEDIA OF LAW 55, 60 (2000)`, previously `55 60`. The same comma now precedes pincites to webpages, blog posts, bills and regulations.
+- **Films, interviews, speeches, letters and other item types without a dedicated format** no longer get a stray comma before the year: `*A Film* (2000)`, previously `*A Film*, (2000)`. A pincite is now set off by a comma: `3 ENCYCLOPEDIA OF LAW 55, 60 (2000)`, previously `55 60`.
 - **Authorless working papers and forthcoming preprints** keep their title italic in *supra* cites, matching the full cite; it was roman.
-- **The style's automatic "last updated" timestamp works again.** It had been stuck at September 12, 2026, so Zotero's style update check could not see that the October and December versions were newer. If you installed the style before now, reinstall it to be sure you have those changes (see [Updating](#updating)).
+- **The style file's internal "updated" timestamp is maintained again.** It had been stuck at September 12, 2026 although the style changed in October and December. Nothing about the output depends on it, and updating still works as described under [Updating](#updating): install the new file over the old one.
 
 ### December 2026 — review fixes
 
