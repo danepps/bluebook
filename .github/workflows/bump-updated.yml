@@ -15,14 +15,25 @@ jobs:
     if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
+          # Full history: the diff below needs the pre-push commit, which the
+          # default shallow clone doesn't contain.
+          fetch-depth: 0
 
       - name: Rewrite <updated> in any CSL that changed in this push
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
         run: |
           NOW="$(date -u +'%Y-%m-%dT%H:%M:%S+00:00')"
-          CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" -- '*.csl' || true)
+          # If the diff fails (including an all-zero BEFORE), bump every style:
+          # a spurious bump is harmless, a missed one is not.
+          if ! CHANGED=$(git diff --name-only "$BEFORE" "$AFTER" -- '*.csl'); then
+            echo "::warning::Could not diff $BEFORE..$AFTER; treating every CSL file as changed."
+            CHANGED=$(git ls-files '*.csl')
+          fi
           if [ -z "$CHANGED" ]; then
             echo "No CSL files changed in this push; nothing to do."
             exit 0

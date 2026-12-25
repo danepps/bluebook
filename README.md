@@ -2,7 +2,7 @@
 
 A [Bluebook](https://www.legalbluebook.com/) legal-citation style for [Zotero](https://www.zotero.org/), adapted by **Prof. Daniel Epps** (Washington University School of Law) from the community Bluebook CSL style. (The file is a standard CSL 1.0 style, so it also works in other CSL-compatible processors like Pandoc or Mendeley — but Zotero is the intended and primary target, and the rest of this guide assumes Zotero.)
 
-> **Style last updated: October 18, 2026.** If you installed this style previously, see [Updating](#updating) below to get the latest version.
+> **Style last updated: December 24, 2026.** If you installed this style previously, see [Updating](#updating) below to get the latest version.
 
 ---
 
@@ -255,9 +255,11 @@ Item Type `Web Page`.
 | 🔴 | Title | the specific page/post title (italic) |
 | 🔴 | URL | the page's address |
 | ⚪ | Date | publication date |
-| ⚪ | Accessed | fill this to add `(last visited Mon. D, YYYY)` — **only** Webpages get "last visited" |
+| ⚪ | Accessed | fill this to add `(last visited Mon. D, YYYY)` when **Date** is empty; ignored when the page has a date (Rule 18.2.2(c)). **Only** Webpages get "last visited" |
 
-**Output with Accessed:** `Author, *Page Title*, *Website Title* (Jan. 27, 2025), https://... (last visited Apr. 10, 2026).`
+**Output with Date:** `Author, *Page Title*, *Website Title* (Jan. 27, 2025), https://...`
+
+**Output with Accessed and no Date:** `Author, *Page Title*, *Website Title*, https://... (last visited Apr. 10, 2026)`
 
 ### Blog post
 
@@ -318,10 +320,11 @@ Item Type `Case`.
 | 🔴 | First Page | `483` |
 | ⚪ | Court | (leave blank for U.S. Supreme Court; otherwise court name) |
 | 🔴 | Date Decided | `1954` |
+| ⚪ | Docket Number | **leave blank for reported cases** — see *Unreported and pending cases* below |
 
 **First citation:** `Brown v. Board of Education, 347 U.S. 483 (1954).`
 
-**Short-form citation** (Rule 10.9, used automatically on subsequent references): `*Brown*, 347 U.S. at 495.`
+**Short-form citation** (Rule 10.9, used automatically on subsequent references): `*Brown*, 347 U.S. at 495.` Without a pincite, it gives the first page: `*Brown*, 347 U.S. 483.`
 
 **Immediately-subsequent citation** renders as `*Id.* at 495.`
 
@@ -330,6 +333,31 @@ Item Type `Case`.
 > **Leave the Court field blank for the U.S. Supreme Court (Rule 10.4(a)).** Citation to `U.S.` (or `S. Ct.`, `L. Ed.`) already identifies the Supreme Court, so its name is omitted from the parenthetical — a SCOTUS cite ends `… (1954)`, **not** `… (U.S. Supreme Court 1954)`. If Zotero auto-filled the Court field on import, clear it. For lower federal and state courts, keep the Court field filled (`9th Cir.`, `S.D.N.Y.`) so the paren renders `(9th Cir. 2020)`. The style prints whatever is in the Court field verbatim — it can't recognize "Supreme Court" and drop it for you (CSL can't inspect a field's text), so this one is on data entry.
 
 > **Rule 10.9's five-footnote rule now works.** Bluebook's Rule 10.9 — use a short form only if the full cite appears in the same footnote or one of the preceding five footnotes, otherwise re-cite in full — is applied automatically. The style short-forms a subsequent case cite only when the prior cite is within five footnotes; beyond that window it reverts to the full cite (`Brown v. Board of Education, 347 U.S. 483 (1954)`). This relies on Zotero's footnote-distance tracking, so it's accurate within a live document but won't survive being copied into a context where the processor can't see the surrounding notes. Personally, this author still typically **enters cases and case short forms manually** in the footnote text rather than through Zotero, and that remains a reasonable workflow if precise case-citation behavior matters to you.
+
+### Unreported and pending cases (Bluebook Rule 10.8.1)
+
+Item Type `Case`, with the **Docket Number** filled in. That field is the switch: any case with a docket number renders in the unreported form, with the docket number and the full date.
+
+> **⚠️ Clear the Docket Number field on reported cases.** Importers often fill it, and a reported case with a docket number will render `Roe v. Wade, No. 70-18, 410 U.S. 113 (Jan. 22, 1973)` instead of `Roe v. Wade, 410 U.S. 113 (1973)`. If a reported case suddenly shows `No.` and a full date, this is why.
+
+| | Field | Example |
+| - | ----- | ------- |
+| 🔴 | Case Name | `Doe v. Roe` |
+| 🔴 | **Docket Number** | `20-123` (just the number — the style adds `No.`) |
+| ⚪ | Reporter | `WL` (or `U.S. Dist. LEXIS`) — leave blank for a slip opinion |
+| ⚪ | Reporter Volume | `2020` (the database year) |
+| ⚪ | First Page | `123456` (the database number) |
+| 🔴 | Court | `E.D. Mo.` |
+| 🔴 | Date Decided | `2020-03-04` (full date) |
+| ⚪ | Short Title | `Doe` |
+
+| | On Westlaw / Lexis | Slip opinion (no Reporter) |
+| - | --- | --- |
+| First cite | `Doe v. Roe, No. 20-123, 2020 WL 123456 (E.D. Mo. Mar. 4, 2020)` | `Doe v. Roe, No. 20-123 (E.D. Mo. Mar. 4, 2020)` |
+| With a pincite | `Doe v. Roe, No. 20-123, 2020 WL 123456, at *3 (E.D. Mo. Mar. 4, 2020)` | `Doe v. Roe, No. 20-123, slip op. at 3 (E.D. Mo. Mar. 4, 2020)` |
+| Short form | `*Doe*, 2020 WL 123456, at *3` | `*Doe*, slip op. at 3` (without a pincite, `*Doe*, No. 20-123`) |
+
+Type the star yourself in the citation's page locator (`*3`). The five-footnote rule applies as it does to reported cases.
 
 ### Institutional report (Bluebook Rule 15.7)
 
@@ -354,11 +382,107 @@ For commission reports, GAO/CRS reports, agency reports, and other institutional
 
 > **Don't use Report for working papers.** Despite both being "reports" in plain English, Bluebook 15.7 (book-style institutional reports) and Bluebook 17.4 (working papers) render very differently. Use Item Type **Preprint** for numbered working papers — see the *Working paper* section above.
 
-### Statute / bill / regulation
+### Statute
 
 **Statutes** (Item Type `Statute`) have a dedicated Rule 12 branch. Type the act name in full in **Name of Act** (including `of 1990` when official); **Code** / **Code Number** map to the reporter / volume; put the section number in **Section** (the style supplies the `§` symbol and pluralizes to `§§` for ranges). Leave **Date Enacted** empty for the current official U.S.C. (Rule 12.3.2, 21st ed.); fill it for state or unofficial codes. Setting **Pages** switches to the session-law form (`Name, Pub. L. No. N, § S, 124 Stat. 119 (Year)`), reading the public law number from **Public Law Number**; for a pre-1957 chaptered law that has no public law number, set `chapter-number: N` in **Extra** to render `ch. N`. Publisher parentheticals for unofficial codes (`(West 2020)`) are not supported.
 
-**Bills** and **regulations** (`Bill` / `Regulation`) are still passed through generic rendering — double-check output and open an issue if a specific format is off.
+### Bill (Bluebook Rule 13.2)
+
+Item Type `Bill`, for unenacted federal bills. The sponsor is never rendered.
+
+| | Field | Example |
+| - | ----- | ------- |
+| ⚪ | Title | `Protecting Our Kids Act` |
+| 🔴 | **Bill Number** | `H.R. 7910` (typed in full, with the `H.R.` or `S.`) |
+| 🔴 | **Legislative Body** | `117th Cong.` (the Congress, exactly as it should appear) |
+| ⚪ | Section | `2` (the style adds `§`) |
+| 🔴 | Date | `2022` |
+
+**Output:** `Protecting Our Kids Act, H.R. 7910, 117th Cong. § 2 (2022)`; with no title, `H.R. 7910, 117th Cong. (2022)`.
+
+You can also give the section as the citation's locator (label *Section*); it takes the place of the **Section** field. Later cites repeat the bill number instead of using *supra*: `H.R. 7910 § 2`.
+
+### Regulation (Bluebook Rule 14.2)
+
+Zotero has no Regulation item type, so use Item Type `Statute`.
+
+**C.F.R.** — enter it as you would a statute, with **Date Enacted** filled:
+
+| | Field | Example |
+| - | ----- | ------- |
+| ⚪ | Name of Act | `Rule Name` |
+| 🔴 | Code Number | `17` |
+| 🔴 | Code | `C.F.R.` |
+| 🔴 | Section | `240.10b-5` |
+| 🔴 | Date Enacted | `2020` (year of the C.F.R. edition) |
+
+**Output:** `Rule Name, 17 C.F.R. § 240.10b-5 (2020)`. Later cites: `17 C.F.R. § 240.10b-5`.
+
+**Federal Register** — add `type: regulation` to the **Extra** field, fill **Pages**, and leave **Section** blank:
+
+| | Field | Example |
+| - | ----- | ------- |
+| 🔴 | Extra | `type: regulation` |
+| ⚪ | Name of Act | `Title` |
+| 🔴 | Code Number | `85` |
+| 🔴 | Code | `Fed. Reg.` |
+| 🔴 | Pages | `12345` |
+| 🔴 | Date Enacted | `2020-03-04` (full date) |
+
+**Output:** `Title, 85 Fed. Reg. 12345, 12350 (Mar. 4, 2020)`. Later cites: `85 Fed. Reg. at 12350`.
+
+### Interview, letter, or email (Bluebook Rule 17.2)
+
+Item Types `Interview`, `Letter`, and `E-mail`. The **Title** field (**Subject** on an e-mail) carries the whole Bluebook description and is printed exactly as typed, in roman. The interviewee or author field is not rendered, so name everyone in the title.
+
+| | Field | Example |
+| - | ----- | ------- |
+| 🔴 | Title | `Interview with Patricia Keane, Editor-in-Chief, UCLA L. Rev.` or `Letter from Jane Doe to John Roe` |
+| 🔴 | Date | `2000-03-02` (full date) |
+| ⚪ | Short Title | `Interview with Patricia Keane` — used in *supra* cites |
+| ⚪ | Archive | `author` (just the location; the style adds `on file with`). If the item type has no Archive field, put `archive: author` in **Extra** |
+
+**Output:** `Interview with Patricia Keane, Editor-in-Chief, UCLA L. Rev. (Mar. 2, 2000)` and `Letter from Jane Doe to John Roe (Jan. 2, 2000) (on file with author)`.
+
+**Later cites:** `Interview with Patricia Keane, *supra* note 3`.
+
+### Speech or presentation (Bluebook Rule 17.2)
+
+Item Type `Presentation`.
+
+| | Field | Example |
+| - | ----- | ------- |
+| 🔴 | Presenter | `Jane Doe` |
+| ⚪ | Title | `Title` (roman) |
+| ⚪ | Type | `Remarks`, `Keynote Address`, etc. — defaults to `Address` |
+| ⚪ | **Meeting Name** | `the ABA Annual Meeting` (include `the`; the style only adds `at`) |
+| 🔴 | Date | `2010-08-01` (full date) |
+
+**Output:** `Jane Doe, Title, Address at the ABA Annual Meeting (Aug. 1, 2010)`. **Later cites:** `Doe, *supra* note 3`.
+
+### Patent (Bluebook Rule 14.8)
+
+Item Type `Patent`, for U.S. patents. The title and inventor are not rendered.
+
+| | Field | Example |
+| - | ----- | ------- |
+| 🔴 | **Patent Number** | `4,405,829` (just the number, with commas — the style adds `U.S. Patent No.`) |
+| 🔴 | Issue Date | `1983-09-20` |
+| ⚪ | Filing Date | `1977-12-14` — used only when Issue Date is blank |
+
+**Output:** `U.S. Patent No. 4,405,829 (issued Sept. 20, 1983)`, or `U.S. Patent No. 4,405,829 (filed Dec. 14, 1977)` with no issue date. Later cites repeat `U.S. Patent No. 4,405,829` instead of using *supra*. For a column pincite, choose the *Column* locator label: `U.S. Patent No. 4,405,829 col. 3`.
+
+### Film (Bluebook Rule 18.6)
+
+Item Type `Film` (`Video Recording` renders the same way). The director is not rendered.
+
+| | Field | Example |
+| - | ----- | ------- |
+| 🔴 | Title | `Casablanca` (small caps) |
+| 🔴 | Distributor | `Warner Bros.` (**Studio** on a Video Recording) |
+| 🔴 | Date | `1942` |
+
+**Output:** `CASABLANCA (Warner Bros. 1942)`. For a timestamp, type it as the citation's locator with the default label: `CASABLANCA, at 1:02:15 (Warner Bros. 1942)`. **Later cites:** `CASABLANCA, *supra* note 3`.
 
 ---
 
@@ -371,7 +495,10 @@ Zotero's **Extra** field lets you override or add CSL variables that aren't in t
 | `status: forthcoming` | Renders `(forthcoming YYYY)` on journal articles and preprints; also enables URL rendering |
 | `status: accepted` | Same mechanism, different word |
 | `genre: Note` | Inserts article-type designation between author and title on journal articles (`Note`, `Comment`, `Recent Development`, etc.) |
-| `event-title: ...` | Override conference/event title |
+| `type: regulation` | On a `Statute` item: makes a Federal Register cite (with **Pages** filled and **Section** blank) |
+| `chapter-number: N` | On a `Statute` item: renders `ch. N` for a pre-1957 session law with no public law number |
+| `archive: author` | Adds `(on file with author)` to letters, emails, and interviews whose item type has no **Archive** field |
+| `event-title: ...` | Meeting name for a presentation |
 | `number-of-pages: ...` | For books |
 
 Lowercase keys are the convention; Zotero's parser is actually case-insensitive, so `Status: forthcoming` works too. Whitespace around the colon is tolerated.
@@ -384,8 +511,12 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 | --------- | ------ |
 | Immediately after the same source | `*Id.*` (or `*Id.* at 495` with a pincite) |
 | Later reference to a non-case | `AUTHOR, supra note N, at X` |
-| Later reference to a case, within 5 footnotes (Rule 10.9) | `*Brown*, 347 U.S. at 495` |
+| Later reference to a case, within 5 footnotes (Rule 10.9) | `*Brown*, 347 U.S. at 495` (or `*Brown*, 347 U.S. 483` without a pincite) |
 | Later reference to a case, more than 5 footnotes back | full cite again — `Brown v. Board of Education, 347 U.S. 483 (1954)` |
+| Later reference to an unreported case, within 5 footnotes | `*Doe*, 2020 WL 123456, at *3` or `*Doe*, slip op. at 3` |
+| Later reference to a statute or regulation | `42 U.S.C. § 12101`, `17 C.F.R. § 240.10b-5`, `85 Fed. Reg. at 12350` (no *supra*) |
+| Later reference to a bill or patent | `H.R. 7910 § 2`, `U.S. Patent No. 4,405,829` (no *supra*) |
+| Later reference to an interview, letter, or film | short title instead of the author: `Interview with Patricia Keane, supra note 3` |
 | 5 or more authors | `First Author et al.` |
 
 ---
@@ -394,7 +525,9 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 
 - **No auto-update.** Zotero only auto-updates styles from its official repository. Install the new file yourself when versions ship — it replaces your existing copy in place (see [Updating](#updating)).
 - **No introductory signals.** *See*, *Cf.*, *But see*, etc. are produced by a separate Zotero plug-in, not this style.
-- **Limited statute / regulation coverage.** The style is primarily tuned for cases, books, journal articles, working papers, and internet sources.
+- **Limited statute / regulation / bill coverage.** Only the basic forms described above are supported, and pincites on statutes and C.F.R. cites are ignored (use the **Section** field). The style is primarily tuned for cases, books, journal articles, working papers, and internet sources.
+- **Can't tell a reported case from an unreported one.** The style goes by whether **Docket Number** is filled, so it must be blank on reported cases.
+- **Star-page ranges keep a plain hyphen.** A `*3-4` locator renders with the hyphen as typed; type an en dash (`*3–4`) if you want one.
 - **Bibliography rendering is approximate.** The style targets law-review footnotes (note-style). If you ask Zotero to build a bibliography/works-cited list, it will produce something reasonable but not a Bluebook Table of Authorities.
 - **No `[hereinafter shortname]` support.** Bluebook lets authors coin a custom short form on first citation (e.g., `[hereinafter Reimagining]`) and then use that short form on every subsequent cite. CSL has no native concept of author-defined short forms, so the style can't generate the `[hereinafter …]` marker or honor it on subsequent cites.
 - **Can't detect "volume number is a year."** When a journal's volume *is* a year (e.g., `2024 Wis. L. Rev. 501`), Bluebook suppresses the redundant trailing `(2024)`. This style renders both (`2024 Wis. L. Rev. 501 (2024)`), because CSL can't introspect the volume to tell whether it looks like a year.
@@ -406,6 +539,25 @@ Lowercase keys are the convention; Zotero's parser is actually case-insensitive,
 ---
 
 ## Changelog
+
+### December 2026 — bills, regulations, unreported cases, and other source types
+
+- **⚠️ Check the Docket Number field on your cases.** A filled **Docket Number** now switches a case to the unreported form, so it **must be blank on reported cases**. Importers often fill it, and it was previously ignored. A reported case that suddenly shows `No.` and a full date has this field filled; clear it.
+- **Unreported and pending cases (Rule 10.8.1).** With **Docket Number** set (just `20-123`, no `No.`), a case renders `Doe v. Roe, No. 20-123, 2020 WL 123456, at *3 (E.D. Mo. Mar. 4, 2020)`, or `… No. 20-123, slip op. at 3 (…)` with no Reporter. Short forms are `*Doe*, 2020 WL 123456, at *3` and `*Doe*, slip op. at 3`. Cases without a docket number are unchanged.
+- **Bills (Rule 13.2)** render `Protecting Our Kids Act, H.R. 7910, 117th Cong. § 2 (2022)`, and later cites `H.R. 7910 § 2`. Type **Bill Number** in full and put the Congress (`117th Cong.`) in **Legislative Body**. The sponsor is no longer rendered.
+- **Regulations (Rule 14.2).** Enter C.F.R. cites as a `Statute` item. For the Federal Register, add `type: regulation` to **Extra** and fill **Pages**: `Title, 85 Fed. Reg. 12345, 12350 (Mar. 4, 2020)`, later `85 Fed. Reg. at 12350`.
+- **Interviews, letters, and emails (Rule 17.2)** print the title as typed, in roman, with the full date and `(on file with …)` when **Archive** is set. The title must carry the whole description (`Letter from Jane Doe to John Roe`), because the author or interviewee is no longer rendered. Later cites use the **Short Title** plus *supra*.
+- **Speeches (Rule 17.2)** render `Jane Doe, Title, Address at the ABA Annual Meeting (Aug. 1, 2010)`. **Type** replaces the word `Address`; **Meeting Name** supplies what follows `at`, so include `the`.
+- **Patents (Rule 14.8)** render `U.S. Patent No. 4,405,829 (issued Sept. 20, 1983)`, or `(filed …)` when there is only a filing date. Enter just the number in **Patent Number**. The title and inventor are no longer rendered.
+- **Films (Rule 18.6)** and video recordings render `CASABLANCA (Warner Bros. 1942)`, with the title in small caps and no director. The company comes from **Distributor** (or **Studio**).
+
+### December 2026 — second review batch
+
+- **"Last visited" now appears only on undated webpages (Rule 18.2.2(c)).** A webpage with both **Date** and **Accessed** filled renders just its date: `SITE NAME (June 5, 2025), https://…`, previously followed by `(last visited Jan. 2, 2026)`. Undated webpages keep it.
+- **Case short forms without a pincite** now give the first page — `*Roe*, 410 U.S. 113` — instead of a dangling `*Roe*, 410 U.S.` With a pincite they are unchanged (`*Roe*, 410 U.S. at 120`).
+- **Films, interviews, speeches, letters and other item types without a dedicated format** no longer get a stray comma before the year: `*A Film* (2000)`, previously `*A Film*, (2000)`. A pincite is now set off by a comma: `3 ENCYCLOPEDIA OF LAW 55, 60 (2000)`, previously `55 60`.
+- **Authorless working papers and forthcoming preprints** keep their title italic in *supra* cites, matching the full cite; it was roman.
+- **The style file's internal "updated" timestamp is maintained again.** It had been stuck at September 12, 2026 although the style changed in October and December. Nothing about the output depends on it, and updating still works as described under [Updating](#updating): install the new file over the old one.
 
 ### December 2026 — review fixes
 

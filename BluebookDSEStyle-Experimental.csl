@@ -106,16 +106,21 @@
       <text variable="URL"/>
       <choose>
         <if type="webpage">
+          <!-- Rule 18.2.2(c): "last visited" only when the page is undated. -->
           <choose>
-            <if variable="accessed">
-              <group delimiter=" " prefix="(" suffix=")">
-                <text value="last visited"/>
-                <date variable="accessed">
-                  <date-part name="month" form="short" suffix=" "/>
-                  <date-part name="day" suffix=", "/>
-                  <date-part name="year"/>
-                </date>
-              </group>
+            <if variable="issued" match="none">
+              <choose>
+                <if variable="accessed">
+                  <group delimiter=" " prefix="(" suffix=")">
+                    <text value="last visited"/>
+                    <date variable="accessed">
+                      <date-part name="month" form="short" suffix=" "/>
+                      <date-part name="day" suffix=", "/>
+                      <date-part name="year"/>
+                    </date>
+                  </group>
+                </if>
+              </choose>
             </if>
           </choose>
         </if>
@@ -197,18 +202,33 @@
                    "410 U.S. 113 (1973)" when the party names already appear in the
                    sentence. Output is unchanged when the author is not suppressed. -->
               <text macro="author"/>
-              <text variable="volume"/>
+              <choose>
+                <!-- Docket Number set = unreported (Rule 10.8.1). -->
+                <if variable="number">
+                  <text variable="number" prefix="No. "/>
+                  <text macro="unreported"/>
+                </if>
+                <else>
+                  <text variable="volume"/>
+                </else>
+              </choose>
             </group>
-            <text macro="container"/>
-            <group delimiter=", ">
-              <text variable="page-first"/>
-              <text macro="pincite"/>
-            </group>
+            <choose>
+              <if variable="number" match="none">
+                <group delimiter=" ">
+                  <text macro="container"/>
+                  <group delimiter=", ">
+                    <text variable="page-first"/>
+                    <text macro="pincite"/>
+                  </group>
+                </group>
+              </if>
+            </choose>
             <text macro="issuance" prefix="(" suffix=")"/>
           </group>
         </group>
       </else-if>
-      <else-if type="legislation">
+      <else-if type="legislation regulation" match="any">
         <!-- Rule 12. Codified: Title, 42 U.S.C. § 12101 (Year) - leave Date
              Enacted empty for the current official U.S.C. (Rule 12.3.2, 21st
              ed.), fill it for state/unofficial codes. Session law (Pages set):
@@ -217,7 +237,10 @@
              unofficial codes (West etc.) are not supported. Pre-1957 chaptered
              session laws (Rule 12.4) take "ch. N" instead of a public law
              number; Zotero's Statute item has no native field for this, so set
-             "chapter-number: N" in the Extra field. -->
+             "chapter-number: N" in the Extra field.
+             Regulations (Rule 14.2, "type: regulation" in Extra) share the
+             codified form; Pages without a Section makes a Federal Register
+             cite: Title, 85 Fed. Reg. 12345, 12350 (Mar. 4, 2020). -->
         <group delimiter=" ">
           <group delimiter=", ">
             <text variable="title" text-case="title"/>
@@ -231,31 +254,142 @@
             </choose>
             <choose>
               <if variable="page-first">
-                <group delimiter=" ">
-                  <label variable="section" form="symbol"/>
-                  <text variable="section"/>
-                </group>
+                <text macro="section"/>
                 <group delimiter=" ">
                   <text variable="volume"/>
                   <text macro="container"/>
                   <text variable="page-first"/>
                 </group>
+                <choose>
+                  <if type="regulation">
+                    <text macro="pincite"/>
+                  </if>
+                </choose>
               </if>
               <else>
                 <group delimiter=" ">
                   <text variable="volume"/>
                   <text macro="container"/>
-                  <group delimiter=" ">
-                    <label variable="section" form="symbol"/>
-                    <text variable="section"/>
-                  </group>
+                  <text macro="section"/>
                 </group>
               </else>
             </choose>
           </group>
+          <group prefix="(" suffix=")">
+            <choose>
+              <if variable="section">
+                <date variable="issued">
+                  <date-part name="year"/>
+                </date>
+              </if>
+              <else-if type="regulation" variable="page-first" match="all">
+                <text macro="full-date"/>
+              </else-if>
+              <else>
+                <date variable="issued">
+                  <date-part name="year"/>
+                </date>
+              </else>
+            </choose>
+          </group>
+        </group>
+      </else-if>
+      <else-if type="bill">
+        <!-- Rule 13.2: Title, H.R. 7910, 117th Cong. § 2 (2022). Bill Number
+             and Legislative Body are verbatim; the sponsor is never cited. -->
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title"/>
+            <text variable="number"/>
+            <group delimiter=" ">
+              <text variable="authority"/>
+              <text macro="bill-section"/>
+            </group>
+          </group>
           <date variable="issued" prefix="(" suffix=")">
             <date-part name="year"/>
           </date>
+        </group>
+      </else-if>
+      <else-if type="patent">
+        <!-- Rule 14.8: issue date, else filing date; no inventor or title. -->
+        <group delimiter=" ">
+          <text macro="patent"/>
+          <choose>
+            <if variable="issued">
+              <group prefix="(issued " suffix=")">
+                <text macro="full-date"/>
+              </group>
+            </if>
+            <else>
+              <date variable="submitted" prefix="(filed " suffix=")">
+                <date-part name="month" form="short" suffix=" "/>
+                <date-part name="day" suffix=", "/>
+                <date-part name="year"/>
+              </date>
+            </else>
+          </choose>
+        </group>
+      </else-if>
+      <else-if type="interview personal_communication" match="any">
+        <!-- Rule 17.2: the title carries the whole description (Interview with
+             X, Title, Org.; Letter from X to Y); the author is not cited. -->
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title"/>
+            <text macro="at_page"/>
+          </group>
+          <group prefix="(" suffix=")">
+            <text macro="full-date"/>
+          </group>
+          <text variable="archive" prefix="(on file with " suffix=")"/>
+        </group>
+      </else-if>
+      <else-if type="speech">
+        <!-- Rule 17.2: Title, Address at the ABA Annual Meeting (Aug. 1, 2010).
+             "event" is the older CSL name for event-title. -->
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title"/>
+            <group delimiter=" ">
+              <choose>
+                <if variable="genre">
+                  <text variable="genre"/>
+                </if>
+                <else>
+                  <text value="Address"/>
+                </else>
+              </choose>
+              <choose>
+                <if variable="event-title">
+                  <text variable="event-title" prefix="at "/>
+                </if>
+                <else-if variable="event">
+                  <text variable="event" prefix="at "/>
+                </else-if>
+              </choose>
+            </group>
+            <text macro="at_page"/>
+          </group>
+          <group prefix="(" suffix=")">
+            <text macro="full-date"/>
+          </group>
+        </group>
+      </else-if>
+      <else-if type="motion_picture">
+        <!-- Rule 18.6: CASABLANCA, at 1:02:15 (Warner Bros. 1942); the director
+             is not cited. -->
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title" font-variant="small-caps"/>
+            <text macro="at_page"/>
+          </group>
+          <group prefix="(" suffix=")" delimiter=" ">
+            <text variable="publisher"/>
+            <date variable="issued">
+              <date-part name="year"/>
+            </date>
+          </group>
         </group>
       </else-if>
       <else-if type="article">
@@ -443,16 +577,96 @@
         </group>
       </else-if>
       <else>
+        <!-- A pincite takes a comma only after a first page (3 ENCYC. 55, 60);
+             with no first page it follows the container directly. -->
+        <group delimiter=" ">
+          <group delimiter=", ">
+            <text variable="title" font-style="italic"/>
+            <choose>
+              <if variable="page-first">
+                <group delimiter=" ">
+                  <text variable="volume"/>
+                  <text macro="container"/>
+                  <text variable="page-first"/>
+                </group>
+                <text macro="pincite"/>
+              </if>
+              <else>
+                <group delimiter=" ">
+                  <text variable="volume"/>
+                  <text macro="container"/>
+                  <text macro="pincite"/>
+                </group>
+              </else>
+            </choose>
+          </group>
+          <text macro="issuance" prefix="(" suffix=")"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <macro name="full-date">
+    <!-- A month-only date renders "Mar. 2020" (no comma). -->
+    <date variable="issued">
+      <date-part name="month" form="short" suffix=" "/>
+      <date-part name="day" suffix=", "/>
+      <date-part name="year"/>
+    </date>
+  </macro>
+  <macro name="section">
+    <group delimiter=" ">
+      <label variable="section" form="symbol"/>
+      <text variable="section"/>
+    </group>
+  </macro>
+  <macro name="unreported">
+    <!-- Rule 10.8.1, after the case name and docket number: "2020 WL 123456,
+         at *3", or "slip op. at 3" when there is no Reporter. -->
+    <choose>
+      <if variable="container-title">
         <group delimiter=", ">
-          <text variable="title" font-style="italic"/>
           <group delimiter=" ">
             <text variable="volume"/>
-            <text macro="container"/>
+            <text variable="container-title" form="short"/>
             <text variable="page-first"/>
-            <text macro="pincite"/>
-            <text macro="issuance" prefix="(" suffix=")"/>
           </group>
+          <text macro="at_page"/>
         </group>
+      </if>
+      <else-if variable="locator">
+        <group delimiter=" ">
+          <text value="slip op."/>
+          <text macro="at_page"/>
+        </group>
+      </else-if>
+    </choose>
+  </macro>
+  <macro name="bill-section">
+    <!-- Rule 13.2: a pincite replaces the item's own Section. -->
+    <choose>
+      <if variable="locator">
+        <text macro="at_page"/>
+      </if>
+      <else>
+        <text macro="section"/>
+      </else>
+    </choose>
+  </macro>
+  <macro name="patent">
+    <group delimiter=" ">
+      <text variable="number" prefix="U.S. Patent No. "/>
+      <text macro="at_page"/>
+    </group>
+  </macro>
+  <macro name="at-page-or-first">
+    <!-- Reporter short forms: with no pincite, fall back to the first page
+         (Roe, 410 U.S. 113) rather than a dangling reporter. -->
+    <choose>
+      <if variable="locator">
+        <text macro="at_page"/>
+      </if>
+      <else>
+        <text variable="page-first"/>
       </else>
     </choose>
   </macro>
@@ -464,11 +678,7 @@
       <text variable="title"/>
       <text macro="pincite" prefix=" "/>
       <group prefix=" (" suffix=")">
-        <date variable="issued">
-          <date-part name="month" form="short" suffix=" "/>
-          <date-part name="day" suffix=", "/>
-          <date-part name="year"/>
-        </date>
+        <text macro="full-date"/>
       </group>
       <group prefix=" (" suffix=")" delimiter=", ">
         <group delimiter=" ">
@@ -534,14 +744,9 @@
         </group>
       </if>
       <else-if type="article-newspaper thesis post-weblog webpage article-magazine" match="any">
-        <!-- Full date; a month-only date renders "Mar. 2020" (no comma). -->
-        <date variable="issued">
-          <date-part name="month" form="short" suffix=" "/>
-          <date-part name="day" suffix=", "/>
-          <date-part name="year"/>
-        </date>
+        <text macro="full-date"/>
       </else-if>
-      <else-if type="article-journal broadcast interview manuscript map patent personal_communication song speech" match="any">
+      <else-if type="article-journal broadcast manuscript map song" match="any">
         <date variable="issued">
           <date-part name="year"/>
         </date>
@@ -549,9 +754,16 @@
       <else-if type="legal_case">
         <group delimiter=" ">
           <text variable="authority"/>
-          <date variable="issued">
-            <date-part name="year"/>
-          </date>
+          <choose>
+            <if variable="number">
+              <text macro="full-date"/>
+            </if>
+            <else>
+              <date variable="issued">
+                <date-part name="year"/>
+              </date>
+            </else>
+          </choose>
         </group>
       </else-if>
       <else>
@@ -654,7 +866,7 @@
       <if type="legal_case">
         <text variable="container-title" form="short" prefix=" "/>
       </if>
-      <else-if type="legislation">
+      <else-if type="legislation regulation" match="any">
         <text variable="container-title"/>
       </else-if>
       <else-if type="article-journal">
@@ -684,11 +896,27 @@
                 <if position="near-note">
                   <group delimiter=", ">
                     <text macro="author-short"/>
-                    <group delimiter=" ">
-                      <text variable="volume"/>
-                      <text variable="container-title" form="short"/>
-                      <text macro="at_page"/>
-                    </group>
+                    <choose>
+                      <if variable="number">
+                        <!-- Slip opinion with no pincite: the docket number
+                             keeps the case name from standing alone. -->
+                        <choose>
+                          <if variable="container-title locator" match="none">
+                            <text variable="number" prefix="No. "/>
+                          </if>
+                          <else>
+                            <text macro="unreported"/>
+                          </else>
+                        </choose>
+                      </if>
+                      <else>
+                        <group delimiter=" ">
+                          <text variable="volume"/>
+                          <text variable="container-title" form="short"/>
+                          <text macro="at-page-or-first"/>
+                        </group>
+                      </else>
+                    </choose>
                   </group>
                 </if>
                 <else>
@@ -702,15 +930,31 @@
                 </else>
               </choose>
             </if>
-            <else-if type="legislation">
+            <else-if type="legislation regulation" match="any">
               <group delimiter=" ">
                 <text variable="volume"/>
                 <text variable="container-title" form="short"/>
-                <group delimiter=" ">
-                  <label variable="section" form="symbol"/>
-                  <text variable="section"/>
-                </group>
+                <text macro="section"/>
+                <choose>
+                  <if variable="section" match="none">
+                    <choose>
+                      <if type="regulation">
+                        <text macro="at-page-or-first"/>
+                      </if>
+                    </choose>
+                  </if>
+                </choose>
               </group>
+            </else-if>
+            <!-- Bills (Rule 13.8) and patents repeat the number; no supra. -->
+            <else-if type="bill">
+              <group delimiter=" ">
+                <text variable="number"/>
+                <text macro="bill-section"/>
+              </group>
+            </else-if>
+            <else-if type="patent">
+              <text macro="patent"/>
             </else-if>
             <else>
               <group delimiter=", ">
@@ -721,9 +965,16 @@
                     </if>
                   </choose>
                   <choose>
-                    <if variable="author">
-                      <text macro="author-short"/>
+                    <!-- Types cited by title even when an author is set. -->
+                    <if type="interview personal_communication" match="any">
+                      <text variable="title" form="short"/>
                     </if>
+                    <else-if type="motion_picture">
+                      <text variable="title" form="short" font-variant="small-caps"/>
+                    </else-if>
+                    <else-if variable="author">
+                      <text macro="author-short"/>
+                    </else-if>
                     <else-if type="article-journal" match="any">
                       <text variable="title" form="short" font-style="italic"/>
                     </else-if>
@@ -747,10 +998,22 @@
                     <!-- Rule 4.2: authorless items need a short title before
                          "supra" - otherwise the cite is a bare "supra note N".
                          Font tracks the full-cite rendering of each type. -->
-                    <else-if type="book graphic motion_picture report" match="any">
+                    <else-if type="book graphic report" match="any">
                       <text variable="title" form="short" font-variant="small-caps"/>
                     </else-if>
-                    <else-if type="article manuscript thesis document" match="any">
+                    <else-if type="article">
+                      <!-- Working papers and forthcoming preprints have italic
+                           titles in the full cite; bare preprints are roman. -->
+                      <choose>
+                        <if variable="status number collection-number" match="any">
+                          <text variable="title" form="short" font-style="italic"/>
+                        </if>
+                        <else>
+                          <text variable="title" form="short"/>
+                        </else>
+                      </choose>
+                    </else-if>
+                    <else-if type="manuscript thesis document speech" match="any">
                       <text variable="title" form="short"/>
                     </else-if>
                     <else>
@@ -790,11 +1053,12 @@
               </choose>
               <!-- Authorless items skip the author macro (its title
                    substitute would swallow the title); podcasts embed the
-                   show name inside source. -->
+                   show name inside source; bills, patents, films, interviews
+                   and letters never cite an author. -->
               <choose>
                 <if variable="author">
                   <choose>
-                    <if type="song broadcast" match="none">
+                    <if type="bill interview motion_picture patent personal_communication song broadcast" match="none">
                       <text macro="author"/>
                     </if>
                   </choose>
@@ -821,7 +1085,7 @@
     <layout suffix=".">
       <group delimiter=", ">
         <choose>
-          <if type="song broadcast" match="none">
+          <if type="bill interview motion_picture patent personal_communication song broadcast" match="none">
             <text macro="author"/>
           </if>
         </choose>
